@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión Académica Pro - Portable</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+      
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .font-display {
+        font-family: 'Space Grotesk', sans-serif;
+      }
+      .font-mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+      
+      /* Animaciones */
+      .animate-fade-in {
+        animation: fadeIn 0.25s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      /* Ocultar barra de scroll de navegación */
+      .scrollbar-none::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-none {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+    
+    <!-- CONTENIDO DE LA APP -->
+    <div>
+      
+      <!-- CABECERA PRINCIPAL ESTILO BENTO -->
+      <header class="border-b border-slate-900/80 bg-slate-950 py-6 px-6 relative overflow-hidden">
+        <div class="absolute top-0 right-0 opacity-5 pointer-events-none transform translate-x-12 -translate-y-12">
+          <svg class="h-96 w-96 text-indigo-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM3.44 10.3l8.56 4.67 8.56-4.67L12 5.67 3.44 10.3zM12 17c-2.45 0-4.63-1.12-6.1-2.9L12 10.56l6.1 3.54C16.63 15.88 14.45 17 12 17z"/>
+          </svg>
+        </div>
+        
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+          <div>
+            <div class="inline-flex items-center gap-1.5 bg-indigo-950/50 border border-indigo-900/50 text-indigo-300 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">
+              <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" /></svg>
+              Aplicación Local Portable (Offline)
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-wider text-white uppercase font-display leading-tight mt-2.5">
+              Gestión Académica Pro
+            </h1>
+            <p class="text-xs text-slate-400 mt-1 max-w-xl">
+              Aplicación de control docente 100% autónoma y offline. Almacena de manera permanente los datos en este dispositivo y te permite sincronizarlos con tu Google Sheets en la nube.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 shrink-0 self-start md:self-center">
+            <button
+              onclick="exportBackupLocal()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-350 bg-slate-900 border border-slate-800 hover:bg-slate-850 rounded-xl transition-all active:scale-95 cursor-pointer"
+              title="Descargar copia JSON de respaldo"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              Guardar Copia JSON
+            </button>
+            <button
+              onclick="document.getElementById('import-file-input').click()"
+              class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-350 bg-slate-900 border border-slate-800 hover:bg-slate-850 rounded-xl transition-all active:scale-95 cursor-pointer"
+              title="Cargar copia de seguridad"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Cargar Respaldo JSON
+            </button>
+            <input type="file" id="import-file-input" accept=".json" onchange="importBackupLocal(event)" class="hidden" />
+          </div>
+        </div>
+      </header>
+
+      <!-- MÉTRICAS GENERALES BENTO GRID -->
+      <div class="max-w-6xl mx-auto px-6 mt-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-28 shadow-sm">
+            <span class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Promedio Grupal</span>
+            <div class="flex items-end justify-between">
+              <span id="metric-avg" class="text-3xl font-bold text-indigo-400 font-display">0.0</span>
+              <span class="text-[10px] text-emerald-450 text-emerald-400 font-medium">Banda de excelencia</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-28 shadow-sm">
+            <span class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Asistencia Prom.</span>
+            <div class="flex items-end justify-between">
+              <span id="metric-att" class="text-3xl font-bold text-emerald-400 font-display">100%</span>
+              <span id="metric-count" class="text-[10px] text-slate-500 font-mono">0 Alumnos</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-28 shadow-sm">
+            <span class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Actividades Totales</span>
+            <div class="flex items-end justify-between">
+              <span id="metric-activities" class="text-3xl font-bold text-amber-400 font-display">0</span>
+              <span class="text-[10px] text-slate-500">3 parciales</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between h-28 shadow-sm">
+            <span class="text-[10px] text-slate-400 uppercase tracking-widest font-bold">Estado de Sincronización</span>
+            <div class="flex flex-col">
+              <span id="metric-sync-status" class="text-xs font-bold text-slate-350 truncate">Sin configurar</span>
+              <span class="text-[10px] text-slate-500 mt-1">Conexión Google Sheets</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENÚ DE TABS -->
+      <div class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-900/80 py-3.5 mt-6">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <nav class="flex gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 overflow-x-auto scrollbar-none">
+            <button
+              id="tab-summary"
+              onclick="setTab('summary')"
+              class="px-4 py-2 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 rounded-lg cursor-pointer bg-indigo-650 text-white shadow-lg shadow-indigo-600/10"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Sábana Consolidada (General)
+            </button>
+            <button
+              id="tab-parciales"
+              onclick="setTab('parciales')"
+              class="px-4 py-2 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 rounded-lg cursor-pointer text-slate-400 hover:text-slate-200"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Planilla de Parciales
+            </button>
+            <button
+              id="tab-sync"
+              onclick="setTab('sync')"
+              class="px-4 py-2 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 rounded-lg cursor-pointer text-slate-400 hover:text-slate-200"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.5 1z"/></svg>
+              Enlace Google Sheets
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-2.5 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 self-start md:self-center">
+            <span id="header-badge" class="w-2 h-2 rounded-full bg-slate-600"></span>
+            <span id="header-text" class="text-[11px] font-mono text-slate-300">Local Storage Mode</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIONES DE CONTENIDO -->
+      <main class="max-w-6xl mx-auto px-6 py-4">
+        
+        <!-- SECCIÓN 1: SÁBANA CONSOLIDADA -->
+        <div id="sec-summary" class="space-y-6 animate-fade-in">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-800 mb-6">
+              <div>
+                <h2 class="text-lg font-bold text-white font-display">Historial Consolidado del Trimestre</h2>
+                <p class="text-xs text-slate-400 mt-1">
+                  Vista agrupada de los promedios ponderados y porcentajes de asistencia por alumno de cada uno de los 3 parciales.
+                </p>
+              </div>
+              
+              <button
+                onclick="setTab('parciales')"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400 hover:text-indigo-300 cursor-pointer text-right shrink-0"
+              >
+                Ir a calificar parciales
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ml-1"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/20" id="summary-table-container">
+              <!-- Reemplazado dinámicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 2: PLANILLA DE PARCIALES -->
+        <div id="sec-parciales" class="space-y-6 animate-fade-in hidden">
+          <div class="flex flex-col sm:flex-row items-baseline sm:items-center justify-between border-b border-slate-900 pb-3 gap-4">
+            <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button onclick="changeActiveParcial('parcial1')" id="p-btn-parcial1" class="px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-all bg-indigo-650 text-white shadow-sm">
+                Parcial 1
+              </button>
+              <button onclick="changeActiveParcial('parcial2')" id="p-btn-parcial2" class="px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-all text-slate-400 hover:text-slate-200">
+                Parcial 2
+              </button>
+              <button onclick="changeActiveParcial('parcial3')" id="p-btn-parcial3" class="px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-all text-slate-400 hover:text-slate-200">
+                Parcial 3
+              </button>
+            </div>
+
+            <div class="text-xs text-indigo-300 font-semibold self-start sm:self-center bg-indigo-950/40 px-3.5 py-1.5 rounded-xl border border-indigo-900/50" id="parcial-title-badge">
+              Parcial Seleccionado: <span class="text-white font-extrabold uppercase">Primer Parcial</span>
+            </div>
+          </div>
+
+          <!-- CONTENIDO TABLA Y CONTROLES DEL PARCIAL -->
+          <div class="bg-slate-900 border border-slate-800 rounded-c rounded-2xl p-6 shadow-xl space-y-6">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-850 shrink-0">
+                <button onclick="setSubView('grades')" id="subview-btn-grades" class="px-4 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer bg-indigo-650 text-white shadow shadow-indigo-600/10">
+                  Calificaciones / Evaluaciones
+                </button>
+                <button onclick="setSubView('attendance')" id="subview-btn-attendance" class="px-4 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer text-slate-400">
+                  Asistencia y Lista
+                </button>
+              </div>
+
+              <!-- BOTON DE NUEVAS ACTIVIDADES / PASES DE LISTA -->
+              <div class="flex flex-wrap gap-2 w-full md:w-auto md:justify-end">
+                <button onclick="toggleForm('add-student-form')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-indigo-650 hover:bg-indigo-600 rounded-xl cursor-pointer transition-colors shadow">
+                  <svg xmlns="http://www.w3.org/2500/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                  Nuevo Alumno
+                </button>
+                <button onclick="toggleForm('add-activity-form')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-indigo-950/40 border border-indigo-900/50 hover:bg-indigo-900/30 rounded-xl cursor-pointer transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  Nueva Actividad
+                </button>
+                <button onclick="toggleForm('add-date-form')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-indigo-950/40 border border-indigo-900/50 hover:bg-indigo-900/30 rounded-xl cursor-pointer transition-colors">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Habilitar Clase
+                </button>
+              </div>
+            </div>
+
+            <!-- FORMULARIOS OCULTOS -->
+            
+            <!-- FORMULARIO 1: REGISTRAR ALUMNO -->
+            <div id="add-student-form" class="bg-slate-950 border border-slate-850 rounded-2xl p-5 hidden animate-fade-in">
+              <form onsubmit="handleCreateStudent(event)" class="space-y-4">
+                <h4 class="text-sm font-bold text-white flex items-center gap-1.5 border-b border-slate-850 pb-2">
+                  <svg class="h-4 w-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                  Inscribir Alumno a la Lista
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Nombre Completo</label>
+                    <input type="text" id="std-name-input" required placeholder="Ej: Juan Pérez Martínez" class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 focus:border-indigo-500/50 outline-none rounded-xl text-slate-100 font-medium" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Nº en Registro Escolar (Opcional)</label>
+                    <input type="text" id="std-num-input" placeholder="Ej: 1" class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 focus:border-indigo-500/50 outline-none rounded-xl text-slate-100 font-mono text-center" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Observaciones / Notas (Opcional)</label>
+                    <input type="text" id="std-notes-input" placeholder="Ej: Beca deportiva, etc." class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 focus:border-indigo-500/50 outline-none rounded-xl text-slate-100 font-medium" />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="toggleForm('add-student-form')" class="px-4 py-2 text-xs font-bold text-slate-400 hover:text-slate-200">Cancelar</button>
+                  <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-indigo-650 hover:bg-indigo-600 rounded-xl shadow">Añadir Estudiante</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- FORMULARIO 2: NUEVA ACTIVIDAD -->
+            <div id="add-activity-form" class="bg-slate-950 border border-slate-850 rounded-2xl p-5 hidden animate-fade-in">
+              <form onsubmit="handleCreateActivity(event)" class="space-y-4">
+                <h4 class="text-sm font-bold text-white flex items-center gap-1.5 border-b border-slate-850 pb-2">
+                  <svg class="h-4 w-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                  Crear Nueva Actividad / Examen en este Parcial
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Nombre Corto de Tarea</label>
+                    <input type="text" id="act-name-input" required placeholder="Ej: Tarea 1, Examen, etc." class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 focus:border-indigo-500/50 outline-none rounded-xl text-slate-100 font-medium" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Peso en la Nota General (%)</label>
+                    <input type="number" id="act-weight-input" required min="1" max="100" placeholder="Ej: 20" class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 focus:border-indigo-500/50 outline-none rounded-xl text-slate-100 font-mono text-center" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Puntos Máximos Configurables</label>
+                    <input type="number" id="act-points-input" required min="1" max="1000" placeholder="Ej: 10" class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 focus:border-indigo-500/50 outline-none rounded-xl text-slate-100 font-mono text-center" />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="toggleForm('add-activity-form')" class="px-4 py-2 text-xs font-bold text-slate-400 hover:text-slate-200">Cancelar</button>
+                  <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-indigo-650 hover:bg-indigo-600 rounded-xl shadow">Añadir Actividad</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- FORMULARIO 3: AGREGAR FECHA DE ASISTENCIA -->
+            <div id="add-date-form" class="bg-slate-950 border border-slate-850 rounded-2xl p-5 hidden animate-fade-in">
+              <form onsubmit="handleCreateDate(event)" class="space-y-4">
+                <h4 class="text-sm font-bold text-white flex items-center gap-1.5 border-b border-slate-850 pb-2">
+                  <svg class="h-4 w-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                  Nueva Fecha en Registro de Asistencia
+                </h4>
+                <div class="max-w-xs">
+                  <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Fecha de Clase</label>
+                  <input type="date" id="att-date-input" required class="w-full px-3.5 py-2 text-xs bg-slate-900 border border-slate-800 focus:border-indigo-500/50 outline-none rounded-xl text-slate-100 font-mono text-center" />
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="toggleForm('add-date-form')" class="px-4 py-2 text-xs font-bold text-slate-400 hover:text-slate-200">Cancelar</button>
+                  <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-indigo-650 hover:bg-indigo-600 rounded-xl shadow">Habilitar Fecha</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- ADVERTENCIA DE PESOS DE EVALUACIONES -->
+            <div id="weight-warning-bento" class="bg-amber-950/20 border border-amber-900/30 text-amber-200 rounded-2xl p-4 hidden gap-3 text-xs md:items-center">
+              <svg class="h-4.5 w-4.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+              <span>Atención: La suma total de los pesos asignados en las tareas activas de este parcial es <strong id="weight-warning-sum">0%</strong>. Recomendamos ajustar los pesos en tus tareas para que sumen <strong class="text-white font-extrabold font-mono">100%</strong> a fin de obtener cálculos precisos en su libreta acumulada de notas.</span>
+            </div>
+
+            <!-- TABLA GENERADA -->
+            <div id="parcial-table-container">
+              <!-- Cargado dinámicamente -->
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECCIÓN 3: ENLACE GOOGLE SHEETS -->
+        <div id="sec-sync" class="space-y-6 animate-fade-in hidden">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl" id="sync-panel">
+            <div class="flex items-center gap-3 border-b border-slate-800 pb-4 mb-5">
+              <div class="p-2.5 bg-indigo-950/40 text-indigo-400 border border-indigo-900/40 rounded-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19A3.5 3.5 0 0 0 21 15.5c0-2.79-2.54-4.5-5-4.5-.48-1.95-1.8-3.05-4-3.05-3 0-5.5 2.45-5.5 5.5A4 4 0 0 0 2.5 17c0 3 2.5 4 5.5 4h10z"/></svg>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-white">Enlace a Google Sheets</h2>
+                <p class="text-xs text-slate-400">Maneja respaldos en la nube y centraliza tus reportes trimestrales.</p>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              
+              <!-- Input de URL -->
+              <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                  URL de la Aplicación Web (Apps Script de Google)
+                </label>
+                <div class="relative flex rounded-xl border border-slate-800 bg-slate-950 overflow-hidden focus-within:border-indigo-505 transition-all">
+                  <input
+                    type="text"
+                    id="gas-url-field"
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    class="flex-1 px-4 py-3 text-sm bg-transparent outline-none text-slate-100 placeholder-slate-700 font-mono"
+                  />
+                  <button
+                    onclick="toggleUrlVisibility()"
+                    class="px-4 text-slate-400 hover:text-slate-200 border-l border-slate-800 cursor-pointer transition-colors"
+                  >
+                    Ocultar/Ver
+                  </button>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1.5 flex items-center gap-1 font-medium">
+                  <svg class="h-3.5 w-3.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  La URL finaliza siempre en <code class="bg-slate-950 px-1 py-0.5 rounded text-slate-350 font-bold font-mono border border-slate-850">/exec</code>. Se almacena localmente en tu navegador.
+                </p>
+              </div>
+
+              <!-- Botonera de acciones de sheets -->
+              <div class="flex flex-wrap gap-3">
+                <button
+                  id="btn-sheet-test"
+                  onclick="testSheetsConnection()"
+                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-300 bg-slate-950 border border-slate-800 hover:bg-slate-850 active:scale-95 disabled:opacity-50 transition-all rounded-xl cursor-pointer"
+                >
+                  Probar Conexión
+                </button>
+                <button
+                  id="btn-sheet-push"
+                  onclick="pushToSheets()"
+                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-indigo-650 hover:bg-indigo-600 active:scale-95 disabled:opacity-50 transition-all rounded-xl cursor-pointer shadow-lg shadow-indigo-600/10"
+                >
+                  Sincronizar Datos (Push)
+                </button>
+                <button
+                  id="btn-sheet-pull"
+                  onclick="pullFromSheets()"
+                  class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-slate-100 bg-indigo-950/40 border border-indigo-900/50 hover:bg-indigo-900/40 active:scale-95 disabled:opacity-50 transition-all rounded-xl cursor-pointer shadow-sm"
+                >
+                  Recuperar Respaldo (Pull)
+                </button>
+              </div>
+
+              <!-- Estado visual de la conexión -->
+              <div id="sheet-status-alert" class="p-3.5 rounded-xl text-xs flex gap-2.5 border transition-all bg-indigo-950/20 border-indigo-900/30 text-indigo-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div id="sheet-status-message">Para iniciar, ingresa la URL de tu Google Apps Script creada con tu hoja de cálculo.</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+    <!-- DIALOGS Y NOTIFICACIONES DE SUCESO -->
+    <div id="toast-wrapper" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="border-t border-slate-900/80 bg-slate-950 py-8 text-center text-xs text-slate-500 mt-12 shrink-0">
+      <p class="font-medium text-slate-400">Sistema Conectado de Control de Calificaciones e Inasistencias</p>
+      <p class="mt-1">© 2026 Registro de Evaluación Docente — Diseñado para simplificar el aula de clase.</p>
+    </footer>
+
+    <!-- MOTOR LOGICO DE LA APP PORTABLE (VANILLA JS EMULATING THE STATE & UI) -->
+    <script>
+      // Base de datos de estado inicial inyectada
+      let state = {"students":[{"id":"std-1","name":"Aguirre López, María José","registerNumber":"1","notes":"Participativa"},{"id":"std-2","name":"Díaz Romo, Alejandro","registerNumber":"2","notes":""},{"id":"std-3","name":"Gómez Castro, Sofía","registerNumber":"3","notes":""},{"id":"std-4","name":"Martínez Ruiz, Emiliano","registerNumber":"4","notes":"Deberá entregar pendientes"},{"id":"std-5","name":"Rodríguez Flores, Isabella","registerNumber":"5","notes":"Excelente desempeño"}],"parcial1":{"activities":[{"id":"act-exam","name":"Examen Escrito","weight":40,"maxPoints":10},{"id":"act-tareas","name":"Tareas y Trabajos","weight":40,"maxPoints":10},{"id":"act-part","name":"Participación y Actitud","weight":20,"maxPoints":10}],"attendanceDates":["2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05"],"grades":{},"attendance":{}},"parcial2":{"activities":[{"id":"act-exam","name":"Examen Escrito","weight":40,"maxPoints":10},{"id":"act-tareas","name":"Tareas y Trabajos","weight":40,"maxPoints":10},{"id":"act-part","name":"Participación y Actitud","weight":20,"maxPoints":10}],"attendanceDates":["2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05"],"grades":{},"attendance":{}},"parcial3":{"activities":[{"id":"act-exam","name":"Examen Escrito","weight":40,"maxPoints":10},{"id":"act-tareas","name":"Tareas y Trabajos","weight":40,"maxPoints":10},{"id":"act-part","name":"Participación y Actitud","weight":20,"maxPoints":10}],"attendanceDates":["2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05"],"grades":{},"attendance":{}},"gasUrl":""};
+
+      // Controladores visuales locales
+      let activeTab = 'summary';
+      let activeParcial = 'parcial1'; // parcial1, parcial2, parcial3
+      let subView = 'grades'; // grades, attendance
+      let isUrlVisible = false;
+
+      // Cargar base de datos local si existe
+      function loadDatabase() {
+        const saved = localStorage.getItem('control_escolar_v1');
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.students && parsed.parcial1) {
+              state = parsed;
+            }
+          } catch (e) {
+            console.error('Error cargando base local', e);
+          }
+        }
+      }
+
+      // Guardar base de datos local
+      function saveDatabase() {
+        localStorage.setItem('control_escolar_v1', JSON.stringify(state));
+      }
+
+      // Mostrar alertas flash flotantes (Toast)
+      function showToast(type, message) {
+        const wrapper = document.getElementById('toast-wrapper');
+        const id = 'toast-' + Date.now();
+        
+        const isSuccess = type === 'success';
+        const colorClass = isSuccess 
+          ? 'bg-slate-900/95 border-emerald-500/30 text-emerald-300 shadow-emerald-950/20' 
+          : 'bg-slate-900/95 border-rose-500/30 text-rose-300 shadow-rose-950/20';
+        
+        const icon = isSuccess 
+          ? `<svg class="h-4 w-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
+          : `<svg class="h-4 w-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+
+        const toastHtml = `
+          <div id="${id}" class="p-4 rounded-xl text-xs font-bold shadow-2xl flex items-center gap-2.5 border backdrop-blur-md animate-fade-in transition-all ${colorClass}">
+            ${icon}
+            <span>${message}</span>
+          </div>
+        `;
+        
+        wrapper.insertAdjacentHTML('beforeend', toastHtml);
+        setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.opacity = '0';
+            setTimeout(() => el.remove(), 300);
+          }
+        }, 5000);
+      }
+
+      // Cambiar entre pestañas principales
+      function setTab(tabName) {
+        activeTab = tabName;
+        // Quitar activos de clases
+        document.querySelectorAll('nav [id^="tab-"]').forEach(btn => {
+          btn.className = "px-4 py-2 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 rounded-lg cursor-pointer text-slate-400 hover:text-slate-200";
+        });
+        // Activar seleccionado
+        const activeBtn = document.getElementById('tab-' + tabName);
+        activeBtn.className = "px-4 py-2 text-[11px] font-bold uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 rounded-lg cursor-pointer bg-indigo-650 text-white shadow-lg shadow-indigo-600/10";
+
+        // Mostrar / Ocultar secciones
+        document.getElementById('sec-summary').classList.add('hidden');
+        document.getElementById('sec-parciales').classList.add('hidden');
+        document.getElementById('sec-sync').classList.add('hidden');
+
+        document.getElementById('sec-' + tabName).classList.remove('hidden');
+
+        renderAll();
+      }
+
+      // Cambiar parcial prioritario (P1, P2, P3)
+      function changeActiveParcial(parcialId) {
+        activeParcial = parcialId;
+        
+        // Clases de pestañas de parciales
+        ['parcial1', 'parcial2', 'parcial3'].forEach(pid => {
+          const btn = document.getElementById('p-btn-' + pid);
+          if (pid === parcialId) {
+            btn.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-all bg-indigo-650 text-white shadow-sm";
+          } else {
+            btn.className = "px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg cursor-pointer transition-all text-slate-400 hover:text-slate-200";
+          }
+        });
+
+        // Actualizar título de parcial activo
+        const nameFull = parcialId === 'parcial1' ? 'Primer Parcial' : parcialId === 'parcial2' ? 'Segundo Parcial' : 'Tercer Parcial';
+        document.getElementById('parcial-title-badge').innerHTML = `Parcial Seleccionado: <span class="text-white font-extrabold uppercase">${nameFull}</span>`;
+
+        renderAll();
+      }
+
+      // Alternar vistas en parcial (calificaciones vs pases de lista)
+      function setSubView(view) {
+        subView = view;
+        const gBtn = document.getElementById('subview-btn-grades');
+        const aBtn = document.getElementById('subview-btn-attendance');
+
+        if (view === 'grades') {
+          gBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer bg-indigo-650 text-white shadow shadow-indigo-600/10";
+          aBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer text-slate-400";
+        } else {
+          aBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer bg-indigo-650 text-white shadow shadow-indigo-600/10";
+          gBtn.className = "px-4 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer text-slate-400";
+        }
+
+        renderAll();
+      }
+
+      // Alternar visibilidad de formulario de agregar
+      function toggleForm(formId) {
+        const el = document.getElementById(formId);
+        if (el.classList.contains('hidden')) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+
+      // ----- CÁLCULOS ESTADÍSTICOS DE CALIFICACIONES -----
+      
+      function calcularPromedioParcial(studentId, parcial) {
+        const activities = parcial.activities || [];
+        if (activities.length === 0) return 0;
+        let scoreSum = 0;
+        let weightSum = 0;
+        activities.forEach(act => {
+          const studentGrades = parcial.grades[studentId] || {};
+          const score = studentGrades[act.id] !== undefined ? studentGrades[act.id] : 0;
+          scoreSum += (score * (act.weight / 100));
+          weightSum += act.weight;
+        });
+        if (weightSum === 0) return 0;
+        return (scoreSum * (100 / weightSum));
+      }
+
+      function calcularAsistenciaParcial(studentId, parcial) {
+        const dates = parcial.attendanceDates || [];
+        if (dates.length === 0) return 100;
+        let scoreSum = 0;
+        const records = parcial.attendance[studentId] || {};
+        dates.forEach(d => {
+          const status = records[d] || 'A';
+          if (status === 'A' || status === 'J') scoreSum += 1;
+          else if (status === 'R') scoreSum += 0.5;
+        });
+        return (scoreSum / dates.length) * 100;
+      }
+
+      function getTrimestreGradesAverage() {
+        if (!state.students || state.students.length === 0) return 0;
+        let totalSum = 0;
+        state.students.forEach(std => {
+          const p1 = calcularPromedioParcial(std.id, state.parcial1);
+          const p2 = calcularPromedioParcial(std.id, state.parcial2);
+          const p3 = calcularPromedioParcial(std.id, state.parcial3);
+          totalSum += ((p1 + p2 + p3) / 3);
+        });
+        return totalSum / state.students.length;
+      }
+
+      function getTrimestreAttendancePct() {
+        if (!state.students || state.students.length === 0) return 100;
+        let totalPctSum = 0;
+        state.students.forEach(std => {
+          const p1 = calcularAsistenciaParcial(std.id, state.parcial1);
+          const p2 = calcularAsistenciaParcial(std.id, state.parcial2);
+          const p3 = calcularAsistenciaParcial(std.id, state.parcial3);
+          totalPctSum += ((p1 + p2 + p3) / 3);
+        });
+        return totalPctSum / state.students.length;
+      }
+
+      // ----- OPERACIONES DE EDICIÓN DE ESTADO -----
+
+      function handleCreateStudent(e) {
+        e.preventDefault();
+        const name = document.getElementById('std-name-input').value.trim();
+        const regNum = document.getElementById('std-num-input').value.trim();
+        const notes = document.getElementById('std-notes-input').value.trim();
+
+        if (!name) return;
+
+        const newStudent = {
+          id: 'std-' + Date.now(),
+          name: name,
+          registerNumber: regNum || undefined,
+          notes: notes || undefined
+        };
+
+        state.students.push(newStudent);
+        state.students.sort((a, b) => a.name.localeCompare(b.name));
+        
+        saveDatabase();
+        showToast('success', `Alumno "${name}" registrado con éxito.`);
+        
+        // Limpiar inputs
+        document.getElementById('std-name-input').value = '';
+        document.getElementById('std-num-input').value = '';
+        document.getElementById('std-notes-input').value = '';
+        toggleForm('add-student-form');
+
+        renderAll();
+      }
+
+      function handleRemoveStudent(stdId, stdName) {
+        if (confirm(`¿Estás seguro de que deseas desvincular al alumno ${stdName}?`)) {
+          state.students = state.students.filter(s => s.id !== stdId);
+          
+          // Limpiar datos asociados
+          ['parcial1', 'parcial2', 'parcial3'].forEach(pid => {
+            if (state[pid].grades[stdId]) delete state[pid].grades[stdId];
+            if (state[pid].attendance[stdId]) delete state[pid].attendance[stdId];
+          });
+
+          saveDatabase();
+          showToast('success', `Alumno ${stdName} removido de la planilla escolar.`);
+          renderAll();
+        }
+      }
+
+      function handleCreateActivity(e) {
+        e.preventDefault();
+        const name = document.getElementById('act-name-input').value.trim();
+        const weight = parseFloat(document.getElementById('act-weight-input').value);
+        const points = parseFloat(document.getElementById('act-points-input').value);
+
+        if (!name || isNaN(weight) || isNaN(points)) return;
+
+        const newAct = {
+          id: 'act-' + Date.now(),
+          name: name,
+          weight: weight,
+          maxPoints: points
+        };
+
+        state[activeParcial].activities.push(newAct);
+        
+        saveDatabase();
+        showToast('success', `Actividad "${name}" añadida con éxito al periodo.`);
+
+        // Reset
+        document.getElementById('act-name-input').value = '';
+        document.getElementById('act-weight-input').value = '';
+        document.getElementById('act-points-input').value = '';
+        toggleForm('add-activity-form');
+
+        renderAll();
+      }
+
+      function handleRemoveActivity(actId, actName) {
+        if (confirm(`¿Deseas eliminar la actividad "${actName}"? Se perderán las calificaciones capturadas.`)) {
+          state[activeParcial].activities = state[activeParcial].activities.filter(a => a.id !== actId);
+          
+          // Borrar calificaciones capturadas para liberar espacio
+          state.students.forEach(std => {
+            if (state[activeParcial].grades[std.id] && state[activeParcial].grades[std.id][actId] !== undefined) {
+              delete state[activeParcial].grades[std.id][actId];
+            }
+          });
+
+          saveDatabase();
+          showToast('success', `Actividad "${actName}" eliminada de las listas.`);
+          renderAll();
+        }
+      }
+
+      function handleCreateDate(e) {
+        e.preventDefault();
+        const date = document.getElementById('att-date-input').value;
+        if (!date) return;
+
+        const pState = state[activeParcial];
+        if (pState.attendanceDates.includes(date)) {
+          showToast('error', 'La fecha seleccionada ya se encuentra registrada.');
+          return;
+        }
+
+        pState.attendanceDates.push(date);
+        pState.attendanceDates.sort();
+
+        saveDatabase();
+        showToast('success', `Fecha de pase de lista habilitada para el ${date}.`);
+
+        document.getElementById('att-date-input').value = '';
+        toggleForm('add-date-form');
+
+        renderAll();
+      }
+
+      function handleRemoveAttendanceDate(date) {
+        if (confirm(`¿Estás seguro de que deseas eliminar la fecha de pase de lista del ${date}? Se borrarán todos los registros asociados.`)) {
+          const pState = state[activeParcial];
+          pState.attendanceDates = pState.attendanceDates.filter(d => d !== date);
+          
+          state.students.forEach(std => {
+            if (pState.attendance[std.id] && pState.attendance[std.id][date]) {
+              delete pState.attendance[std.id][date];
+            }
+          });
+
+          saveDatabase();
+          showToast('success', `Se eliminó la fecha ${date} del registro de asistencia.`);
+          renderAll();
+        }
+      }
+
+      // Ciclas estatus de asistencia: A (Asistencia) -> F (Falta) -> R (Retardo) -> J (Justificada)
+      function cycleAttendance(stdId, date) {
+        const pState = state[activeParcial];
+        if (!pState.attendance[stdId]) {
+          pState.attendance[stdId] = {};
+        }
+
+        const current = pState.attendance[stdId][date] || 'A';
+        let next = 'A';
+        if (current === 'A') next = 'F';
+        else if (current === 'F') next = 'R';
+        else if (current === 'R') next = 'J';
+        else if (current === 'J') next = 'A';
+
+        pState.attendance[stdId][date] = next;
+
+        saveDatabase();
+        renderAll();
+      }
+
+      // Captura directa de calificaciones
+      function updateGrade(stdId, actId, value, maxPoints) {
+        let score = parseFloat(value);
+        if (isNaN(score)) score = 0;
+        if (score < 0) score = 0;
+        if (score > maxPoints) score = maxPoints;
+
+        const pState = state[activeParcial];
+        if (!pState.grades[stdId]) {
+          pState.grades[stdId] = {};
+        }
+
+        pState.grades[stdId][actId] = score;
+        saveDatabase();
+        
+        // Actualizar el promedio flotante individual para optimizar renderizado visual rápido
+        const avg = calcularPromedioParcial(stdId, pState);
+        const avgCell = document.getElementById(`avg-cell-${stdId}`);
+        if (avgCell) {
+          avgCell.innerText = avg.toFixed(2);
+        }
+
+        // Actualizar la métrica principal en segundo plano despacio o actualizarla al final
+        recalcularMetricasHeader();
+      }
+
+      // ----- FUNCIONES DE RENDERING DINÁMICO (EMULANDO REACT) -----
+      
+      function recalcularMetricasHeader() {
+        const gAvg = getTrimestreGradesAverage();
+        const aPct = getTrimestreAttendancePct();
+        const totalActs = state.parcial1.activities.length + state.parcial2.activities.length + state.parcial3.activities.length;
+        const totalStudents = state.students.length;
+
+        document.getElementById('metric-avg').innerText = gAvg.toFixed(1);
+        document.getElementById('metric-att').innerText = Math.round(aPct) + '%';
+        document.getElementById('metric-count').innerText = totalStudents + (totalStudents === 1 ? ' Alumno' : ' Alumnos');
+        document.getElementById('metric-activities').innerText = totalActs;
+
+        // Badge sheets
+        const badge = document.getElementById('header-badge');
+        const text = document.getElementById('header-text');
+        const metricStatus = document.getElementById('metric-sync-status');
+
+        if (state.gasUrl) {
+          badge.className = "w-2 h-2 rounded-full bg-green-500 animate-pulse";
+          text.innerText = "Connected to Sheets";
+          metricStatus.innerText = "Conexión Activa";
+          metricStatus.className = "text-xs font-bold text-emerald-400 truncate";
+        } else {
+          badge.className = "w-2 h-2 rounded-full bg-slate-600";
+          text.innerText = "Local Storage Mode";
+          metricStatus.innerText = "Memoria Local";
+          metricStatus.className = "text-xs font-bold text-slate-400 truncate";
+        }
+      }
+
+      function renderAll() {
+        recalcularMetricasHeader();
+
+        if (activeTab === 'summary') {
+          renderSummary();
+        } else if (activeTab === 'parciales') {
+          renderParciales();
+        } else if (activeTab === 'sync') {
+          // Poblar campo de URL
+          document.getElementById('gas-url-field').value = state.gasUrl || '';
+        }
+      }
+
+      // Renderizar Sábana General Acumulada
+      function renderSummary() {
+        const container = document.getElementById('summary-table-container');
+        if (state.students.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-12 text-slate-500">
+              <svg class="h-12 w-12 mx-auto mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+              <p class="text-sm font-semibold text-slate-400">No hay alumnos agregados en el registro escolar.</p>
+              <p class="text-xs mt-1 text-slate-505 text-slate-500">Ve a la pestaña de "Planilla de Parciales" e ingresa el primer estudiante.</p>
+            </div>
+          `;
+          return;
+        }
+
+        let studentRowsHtml = '';
+        state.students.forEach((student, idx) => {
+          const p1 = calcularPromedioParcial(student.id, state.parcial1);
+          const p2 = calcularPromedioParcial(student.id, state.parcial2);
+          const p3 = calcularPromedioParcial(student.id, state.parcial3);
+          const finalAvg = (p1 + p2 + p3) / 3;
+
+          const a1 = calcularAsistenciaParcial(student.id, state.parcial1);
+          const a2 = calcularAsistenciaParcial(student.id, state.parcial2);
+          const a3 = calcularAsistenciaParcial(student.id, state.parcial3);
+          const finalAtt = (a1 + a2 + a3) / 3;
+
+          studentRowsHtml += `
+            <tr class="hover:bg-slate-850/50 transition-colors">
+              <td class="px-5 py-3 text-center text-xs font-mono font-bold text-slate-500">
+                ${student.registerNumber || (idx + 1)}
+              </td>
+              <td class="px-5 py-3 text-sm font-bold text-slate-100">
+                ${student.name}
+              </td>
+              <td class="px-5 py-3 text-center text-sm font-mono text-slate-400">
+                ${p1.toFixed(1)}
+              </td>
+              <td class="px-5 py-3 text-center text-sm font-mono text-slate-400">
+                ${p2.toFixed(1)}
+              </td>
+              <td class="px-5 py-3 text-center text-sm font-mono text-slate-400">
+                ${p3.toFixed(1)}
+              </td>
+              <td class="px-5 py-3 text-center bg-indigo-950/30 font-extrabold font-mono text-sm text-indigo-300">
+                ${finalAvg.toFixed(2)}
+              </td>
+              <td class="px-5 py-3 text-center font-mono text-sm text-emerald-400 font-semibold">
+                ${finalAtt.toFixed(1)}%
+              </td>
+              <td class="px-5 py-3 text-xs text-slate-450 italic max-w-xs truncate text-slate-400">
+                ${student.notes || '<span class="text-slate-600">-</span>'}
+              </td>
+            </tr>
+          `;
+        });
+
+        container.innerHTML = `
+          <table class="min-w-full divide-y divide-slate-855 divide-slate-800 text-left">
+            <thead>
+              <tr class="bg-slate-950/80">
+                <th class="px-5 py-4 text-center text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest w-16">Lista</th>
+                <th class="px-5 py-4 text-left text-[10px] font-mono font-bold text-slate-300 uppercase tracking-wider">Nombre del Alumno</th>
+                <th class="px-5 py-4 text-center text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider w-28">P1 Prom.</th>
+                <th class="px-5 py-4 text-center text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider w-28">P2 Prom.</th>
+                <th class="px-5 py-4 text-center text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider w-28">P3 Prom.</th>
+                <th class="px-5 py-4 text-center text-[10px] font-mono font-extrabold text-indigo-400 uppercase tracking-widest bg-slate-900/60 w-36">PROMEDIO TRIMESTRE</th>
+                <th class="px-5 py-4 text-center text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider w-36">Asistencia Total</th>
+                <th class="px-5 py-4 text-left text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">Observaciones</th>
+              </tr>
+            </thead>
+            <tbody class="bg-slate-900/20 divide-y divide-slate-800/40">
+              ${studentRowsHtml}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Renderizar planillas de parciales activas
+      function renderParciales() {
+        const container = document.getElementById('parcial-table-container');
+        const pState = state[activeParcial];
+        const studentCount = state.students.length;
+
+        // Evaluar advertencia de pesos
+        const totalWeights = pState.activities.reduce((acc, act) => acc + act.weight, 0);
+        const warningEl = document.getElementById('weight-warning-bento');
+        if (subView === 'grades' && pState.activities.length > 0 && totalWeights !== 100) {
+          warningEl.classList.remove('hidden');
+          warningEl.classList.add('flex');
+          document.getElementById('weight-warning-sum').innerText = totalWeights + '%';
+        } else {
+          warningEl.classList.add('hidden');
+          warningEl.classList.remove('flex');
+        }
+
+        if (studentCount === 0) {
+          container.innerHTML = `
+            <div class="bg-slate-950 border border-dashed border-slate-800 rounded-2xl p-12 text-center" id="empty-state">
+              <svg class="h-10 w-10 text-slate-700 mx-auto mb-3 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+              <h3 class="text-base font-bold text-white">No hay alumnos registrados</h3>
+              <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                Utiliza el botón de "Nuevo Alumno" superior para registrar los estudiantes de tu grupo escolar en el sistema.
+              </p>
+              <button onclick="toggleForm('add-student-form')" class="mt-4 inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-white bg-indigo-650 hover:bg-indigo-600 rounded-xl cursor-pointer shadow">
+                Inscribir Primer Alumno
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        if (subView === 'grades') {
+          // TABLA DE CALIFICACIONES
+          let headersHtml = `
+            <th class="px-4 py-3 text-center text-xs font-bold text-slate-450 text-slate-400 uppercase tracking-widest w-16">Lista</th>
+            <th class="px-4 py-3 text-left text-xs font-extrabold text-slate-305 text-slate-300 uppercase tracking-wider min-w-[200px]">Nombre del Alumno</th>
+          `;
+
+          pState.activities.forEach(act => {
+            headersHtml += `
+              <th class="px-3 py-3 text-center text-xs font-semibold text-slate-400 border-l border-slate-800 min-w-[110px] relative group bg-slate-950">
+                <div class="flex flex-col items-center justify-between h-full pt-1">
+                  <span class="font-bold text-slate-205 text-slate-200 text-xs truncate max-w-[130px]">${act.name}</span>
+                  <span class="text-[10px] text-slate-450 font-normal mt-0.5 font-mono">
+                    Máx ${act.maxPoints} pts | <span class="text-indigo-400 font-bold">${act.weight}%</span>
+                  </span>
+                </div>
+                <button
+                  onclick="handleRemoveActivity('${act.id}', '${act.name}')"
+                  class="absolute -top-1 -right-1 p-1 bg-slate-950 text-rose-450 text-rose-400 hover:text-rose-300 rounded-full cursor-pointer hidden group-hover:block border border-slate-800 shadow"
+                  title="Eliminar esta actividad"
+                >
+                  <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </th>
+            `;
+          });
+
+          headersHtml += `
+            <th class="px-4 py-3 text-center text-xs font-bold text-indigo-305 text-indigo-300 uppercase tracking-widest bg-indigo-950/45 border-l border-indigo-900/40 w-28">
+              Promedio (${totalWeights}%)
+            </th>
+            <th class="px-4 py-3 text-center text-xs font-semibold text-slate-400 uppercase tracking-widest w-16 border-l border-slate-800 bg-slate-950">Notas</th>
+          `;
+
+          let rowsHtml = '';
+          state.students.forEach((student, sIdx) => {
+            const avg = calcularPromedioParcial(student.id, pState);
+            const stdGrades = pState.grades[student.id] || {};
+
+            let gradeCellsHtml = '';
+            pState.activities.forEach(act => {
+              const score = stdGrades[act.id] !== undefined ? stdGrades[act.id] : '';
+              gradeCellsHtml += `
+                <td class="px-3 py-2 border-l border-slate-800">
+                  <input
+                    type="number"
+                    min="0"
+                    max="${act.maxPoints}"
+                    value="${score}"
+                    placeholder="0"
+                    onchange="updateGrade('${student.id}', '${act.id}', this.value, ${act.maxPoints})"
+                    class="w-full text-center py-1.5 bg-slate-950 hover:bg-slate-850 focus:bg-indigo-950/30 text-xs font-bold font-mono rounded-lg outline-none border border-slate-850 focus:border-indigo-500/40 focus:ring-1 focus:ring-indigo-500/20 text-slate-250 text-slate-200"
+                  />
+                </td>
+              `;
+            });
+
+            const hasNotesBadge = student.notes 
+              ? `<span class="inline-flex h-2 w-2 rounded-full bg-amber-500" title="${student.notes}"></span>` 
+              : `<span class="text-slate-600 font-mono">-</span>`;
+
+            rowsHtml += `
+              <tr class="hover:bg-slate-950/65 hover:bg-slate-950/50 transition-colors group">
+                <td class="px-4 py-3 text-center text-xs font-mono font-bold text-slate-500 bg-slate-950/20">
+                  ${student.registerNumber || (sIdx + 1)}
+                </td>
+                <td class="px-4 py-3 text-sm flex items-center justify-between gap-2 bg-slate-900/40 group-hover:bg-slate-900 transition-colors">
+                  <div>
+                    <span class="font-semibold text-slate-200 block">${student.name}</span>
+                    ${student.notes ? `
+                      <span class="text-[10px] text-slate-400 italic flex items-center gap-1 mt-0.5">
+                        <svg class="h-3 w-3 shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /></svg>
+                        ${student.notes}
+                      </span>
+                    ` : ''}
+                  </div>
+                  <button
+                    onclick="handleRemoveStudent('${student.id}', '${student.name}')"
+                    class="text-slate-500 hover:text-rose-450 hover:text-rose-400 p-1 rounded-lg hover:bg-rose-950/30 transition-all cursor-pointer opacity-0 group-hover:opacity-100 shrink-0 self-center"
+                    title="Desvincular alumno"
+                  >
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  </button>
+                </td>
+                ${gradeCellsHtml}
+                <td id="avg-cell-${student.id}" class="px-4 py-3 text-center bg-indigo-950/25 border-l border-indigo-900/35 font-bold font-mono text-xs text-indigo-305 text-indigo-300">
+                  ${avg.toFixed(2)}
+                </td>
+                <td class="px-4 py-2 text-center text-xs border-l border-slate-805 border-slate-800">
+                  ${hasNotesBadge}
+                </td>
+              </tr>
+            `;
+          });
+
+          container.innerHTML = `
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-800/60 table-fixed sm:table-auto">
+                <thead>
+                  <tr class="bg-slate-950">${headersHtml}</tr>
+                </thead>
+                <tbody class="bg-slate-900 divide-y divide-slate-800/50">${rowsHtml}</tbody>
+              </table>
+            </div>
+            
+            <div class="bg-slate-950 p-4 border-t border-slate-850 flex flex-wrap gap-4 justify-between items-center text-xs text-slate-400">
+              <div class="flex items-center gap-1.5">
+                <svg class="h-3.5 w-3.5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" clip-rule="evenodd" /></svg>
+                <span>Las calificaciones se graban de manera instantánea. Se permite usar decimales (ej: 8.5).</span>
+              </div>
+              <div class="text-slate-505 text-slate-500 italic">Mostrando ${studentCount} estudiantes.</div>
+            </div>
+          `;
+
+        } else {
+          // TABLA DE ASISTENCIAS
+          let headersHtml = `
+            <th class="px-4 py-3 text-center text-xs font-bold text-slate-400 uppercase tracking-widest w-16">Lista</th>
+            <th class="px-4 py-3 text-left text-xs font-bold text-slate-350 uppercase tracking-wider min-w-[200px]">Nombre del Alumno</th>
+          `;
+
+          pState.attendanceDates.forEach(date => {
+            headersHtml += `
+              <th class="px-1 py-3 text-center border-l border-slate-800 min-w-[85px] relative group bg-slate-950">
+                <div class="flex flex-col items-center">
+                  <span class="text-[10px] font-bold text-slate-300 font-mono">
+                    ${date.substring(5).replace('-', '/')}
+                  </span>
+                  <span class="text-[8px] uppercase font-bold text-slate-500 mt-0.5">Clase</span>
+                </div>
+                <button
+                  onclick="handleRemoveAttendanceDate('${date}')"
+                  class="absolute -top-1 -right-1 p-1 bg-slate-950 text-rose-455 text-rose-400 hover:text-rose-300 rounded-full cursor-pointer hidden group-hover:block border border-slate-805 border-slate-800 shadow"
+                  title="Eliminar esta fecha de asistencia"
+                >
+                  <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </th>
+            `;
+          });
+
+          headersHtml += `
+            <th class="px-4 py-3 text-center text-xs font-bold text-indigo-305 text-indigo-300 uppercase tracking-widest bg-indigo-950/40 border-l border-indigo-900/40 w-28">
+              % Trimestral
+            </th>
+            <th class="px-4 py-3 text-center text-xs font-bold text-slate-400 uppercase tracking-widest w-24 border-l border-slate-800 bg-slate-950">
+              Asist. / Total
+            </th>
+          `;
+
+          let rowsHtml = '';
+          state.students.forEach((student, sIdx) => {
+            const stdRecords = pState.attendance[student.id] || {};
+            
+            // Calcular estadísticas
+            let attendedCount = 0;
+            pState.attendanceDates.forEach(d => {
+              const status = stdRecords[d] || 'A';
+              if (status === 'A' || status === 'J') attendedCount += 1;
+              else if (status === 'R') attendedCount += 0.5;
+            });
+            const pct = pState.attendanceDates.length === 0 ? 100 : Math.round((attendedCount / pState.attendanceDates.length) * 100);
+
+            let attendanceCellsHtml = '';
+            pState.attendanceDates.forEach(date => {
+              const status = stdRecords[date] || 'A';
+              let buttonColorClass = '';
+              
+              if (status === 'A') {
+                buttonColorClass = 'bg-emerald-950/50 text-emerald-300 border border-emerald-800/60 shadow-emerald-950/20';
+              } else if (status === 'F') {
+                buttonColorClass = 'bg-rose-950/50 text-rose-300 border border-rose-800/60 shadow-rose-950/20';
+              } else if (status === 'R') {
+                buttonColorClass = 'bg-amber-955/50 border-amber-800/60 text-amber-300 bg-amber-950/50';
+              } else {
+                buttonColorClass = 'bg-indigo-950/50 text-indigo-300 border border-indigo-800/60 shadow-indigo-950/20';
+              }
+
+              attendanceCellsHtml += `
+                <td class="px-1 py-2 border-l border-slate-800 text-center bg-slate-900/20">
+                  <button
+                    onclick="cycleAttendance('${student.id}', '${date}')"
+                    class="w-8 h-8 rounded-lg font-black text-xs transition-all active:scale-90 shadow-md cursor-pointer ${buttonColorClass}"
+                    title="Hacer clic para cambiar estado: ${status}"
+                  >
+                    ${status}
+                  </button>
+                </td>
+              `;
+            });
+
+            const pctColorClass = pct >= 80 ? 'text-indigo-305 text-indigo-300 bg-indigo-950/30' : 'text-rose-455 text-rose-400 bg-rose-950/30';
+
+            rowsHtml += `
+              <tr class="hover:bg-slate-950/60 transition-colors group">
+                <td class="px-4 py-3 text-center text-xs font-mono font-bold text-slate-500 bg-slate-950/20">
+                  ${student.registerNumber || (sIdx + 1)}
+                </td>
+                <td class="px-4 py-3 text-sm font-semibold text-slate-205 text-slate-200 bg-slate-900/40 group-hover:bg-slate-900/80 transition-colors">
+                  ${student.name}
+                </td>
+                ${attendanceCellsHtml}
+                <td class="px-4 py-3 text-center border-l border-slate-800 font-bold font-mono text-xs ${pctColorClass}">
+                  ${pct}%
+                </td>
+                <td class="px-4 py-3 text-center border-l border-slate-800 font-mono text-xs text-slate-455 text-slate-400">
+                  ${attendedCount} / ${pState.attendanceDates.length}
+                </td>
+              </tr>
+            `;
+          });
+
+          container.innerHTML = `
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-800/60 table-fixed sm:table-auto">
+                <thead>
+                  <tr class="bg-slate-950">${headersHtml}</tr>
+                </thead>
+                <tbody class="bg-slate-900 divide-y divide-slate-850">${rowsHtml}</tbody>
+              </table>
+            </div>
+
+            <div class="bg-slate-950 p-4 border-t border-slate-850 flex flex-wrap gap-4 justify-between items-center text-xs text-slate-400">
+              <div class="flex flex-wrap gap-x-4 gap-y-1.5">
+                <span class="font-bold text-slate-300">Leyenda de Asistencia:</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded bg-emerald-950 border border-emerald-800 text-emerald-300"></span> A = Asistencia (1.0)</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded bg-rose-950 border border-rose-800 text-rose-300"></span> F = Falta (0.0)</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded bg-amber-950 border border-amber-800 text-amber-305 text-amber-300"></span> R = Retardo (0.5)</span>
+                <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded bg-indigo-950 border border-indigo-800 text-indigo-300"></span> J = Justificada (1.0)</span>
+              </div>
+              <div class="text-slate-500 italic">Haga clic en el botón de estado de un docente para alternar.</div>
+            </div>
+          `;
+        }
+      }
+
+      // ----- CONFIGURACIÓN ESPECIAL DE GOOGLE SHEETS -----
+      
+      let loadingSheet = false;
+
+      function toggleUrlVisibility() {
+        isUrlVisible = !isUrlVisible;
+        const input = document.getElementById('gas-url-field');
+        input.type = isUrlVisible ? 'text' : 'password';
+      }
+
+      function updateSheetAlert(type, message) {
+        const el = document.getElementById('sheet-status-alert');
+        const text = document.getElementById('sheet-status-message');
+        
+        text.innerText = message;
+        
+        if (type === 'success') {
+          el.className = "p-3.5 rounded-xl text-xs flex gap-2.5 border transition-all bg-emerald-950/20 border-emerald-900/30 text-emerald-300";
+        } else if (type === 'error') {
+          el.className = "p-3.5 rounded-xl text-xs flex gap-2.5 border transition-all bg-rose-950/20 border-rose-900/30 text-rose-305 text-rose-300";
+        } else {
+          el.className = "p-3.5 rounded-xl text-xs flex gap-2.5 border transition-all bg-indigo-950/20 border-indigo-900/30 text-indigo-300";
+        }
+      }
+
+      function testSheetsConnection() {
+        const url = document.getElementById('gas-url-field').value.trim();
+        if (!url) {
+          updateSheetAlert('error', 'Por favor, ingresa una URL válida de Apps Script.');
+          return;
+        }
+
+        const btn = document.getElementById('btn-sheet-test');
+        btn.disabled = true;
+        btn.innerText = 'Probando...';
+        
+        updateSheetAlert('info', 'Estableciendo apretón de manos con Google Sheets...');
+
+        fetch(url + '?action=test')
+          .then(res => res.json())
+          .then(data => {
+            if (data.status === 'success' || data.success) {
+              state.gasUrl = url;
+              saveDatabase();
+              updateSheetAlert('success', '¡Conexión establecida con éxito! Tu hoja de cálculo está vinculada.');
+              showToast('success', '¡Google Sheets conectado!');
+              recalcularMetricasHeader();
+            } else {
+              updateSheetAlert('error', 'El servidor respondió pero con un error en Apps Script: ' + (data.message || 'Desconocido'));
+            }
+          })
+          .catch(err => {
+            console.error(err);
+            updateSheetAlert('error', 'Error de red o CORS al contactar con la URL. Verifica que esté implementada públicamente con acceso a "Cualquier Persona" y que finalice en /exec.');
+          })
+          .finally(() => {
+            btn.disabled = false;
+            btn.innerText = 'Probar Conexión';
+          });
+      }
+
+      function pushToSheets() {
+        const url = document.getElementById('gas-url-field').value.trim();
+        if (!url) {
+          updateSheetAlert('error', 'No hay ninguna URL configurada para realizar sincronizaciones.');
+          return;
+        }
+
+        state.gasUrl = url;
+        saveDatabase();
+
+        const btn = document.getElementById('btn-sheet-push');
+        btn.disabled = true;
+        btn.innerText = 'Sincronizando...';
+        
+        updateSheetAlert('info', 'Guardando copia de seguridad y exportando alumnos a la nube en tiempo real...');
+
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors', // Apps Script no-cors redirect support
+          headers: {
+            'Content-Type': 'text/plain' // Evita preflight CORS para Apps Script simplificado
+          },
+          body: JSON.stringify(state)
+        })
+        .then(() => {
+          // Nota: en no-cors mode, la promesa se resuelve sin contenido legible. Pero si llega aquí, la petición fue enviada con éxito.
+          updateSheetAlert('success', '¡Copia enviada! Los datos de tu grupo se han respaldado con éxito en tu Google Sheets.');
+          showToast('success', 'Datos enviados a Google Sheets.');
+        })
+        .catch(err => {
+          console.error(err);
+          updateSheetAlert('error', 'Error al enviar la copia de seguridad. Revisa las configuraciones de red de tu navegador.');
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.innerText = 'Sincronizar Datos (Push)';
+        });
+      }
+
+      function pullFromSheets() {
+        const url = document.getElementById('gas-url-field').value.trim();
+        if (!url) {
+          updateSheetAlert('error', 'Inserta primero la URL del Apps Script vinculado.');
+          return;
+        }
+
+        if (confirm('Atención: Si recuperas los datos del Sheets, reemplazarás los estudiantes y calificaciones locales de esta pestaña por los que tengas en la nube. ¿Deseas continuar?')) {
+          const btn = document.getElementById('btn-sheet-pull');
+          btn.disabled = true;
+          btn.innerText = 'Descargando...';
+          
+          updateSheetAlert('info', 'Descargando el último respaldo y recalculando plantillas locales en el navegador...');
+
+          fetch(url + '?action=pull')
+            .then(res => res.json())
+            .then(data => {
+              if (data && data.students) {
+                state = data;
+                state.gasUrl = url;
+                saveDatabase();
+                updateSheetAlert('success', '¡Respaldo importado correctamente! Tus tablas locales han sido actualizadas.');
+                showToast('success', 'Planilla sincronizada desde la nube.');
+                renderAll();
+              } else {
+                updateSheetAlert('error', 'El Sheets respondió pero no incluye listas o datos estándar compatibles.');
+              }
+            })
+            .catch(err => {
+              console.error(err);
+              updateSheetAlert('error', 'Fallo al recuperar copia de seguridad. Asegúrate de tener permisos públicos en el script y verificar su URL.');
+            })
+            .finally(() => {
+              btn.disabled = false;
+              btn.innerText = 'Recuperar Respaldo (Pull)';
+            });
+        }
+      }
+
+      // ----- RESPALDOS ADICIONALES LOCALES EN JSON -----
+
+      function exportBackupLocal() {
+        const jsonStr = JSON.stringify(state, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'control_escolar_respaldo_portable.json');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('success', 'Copia JSON de respaldo exportada.');
+      }
+
+      function importBackupLocal(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            if (parsed && parsed.students && parsed.parcial1 && parsed.parcial2 && parsed.parcial3) {
+              state = parsed;
+              saveDatabase();
+              showToast('success', '¡Copia de seguridad local instalada correctamente!');
+              renderAll();
+            } else {
+              showToast('error', 'El archivo no tiene el formato estándar del sistema de control.');
+            }
+          } catch (err) {
+            showToast('error', 'Error al procesar el archivo. El JSON no es válido.');
+          }
+        };
+        reader.readAsText(file);
+        document.getElementById('import-file-input').value = '';
+      }
+
+      // Inicialización automágica
+      loadDatabase();
+      renderAll();
+    </script>
+  </body>
+</html>
